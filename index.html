@@ -2195,7 +2195,7 @@ function render(){
   if (moved) { location.replace(`#/${moved}${id ? "/" + encodeURIComponent(id) : ""}`); return; }
   const main = $("#main");
   document.querySelectorAll(".gnb>li").forEach(li => li.classList.toggle("on", li.dataset.k === k));
-  if (!k){ main.innerHTML = home(); bindHome(); }
+  if (!k || k === "invite"){ main.innerHTML = home(); bindHome(); if (k === "invite") eventPopup(); }
   else {
     const grp = MENU.find(m => m.k === k) || (k === "info" ? {k:"info", t:"이용안내", items:[["privacy","개인정보처리방침"],["email","이메일무단수집거부"],["map","찾아오시는 길"]]} : null);
     const page = grp && P[k] && P[k][s];
@@ -2673,9 +2673,12 @@ function eventPopup(){
   const c = SITE.eventPopup, el = $("#epop");
   if (!c || !c.show || !el) return false;
   const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-  if (today > c.until || location.hash.replace(/^#\/?/, "") !== "") return false;
+  const invite = /^#\/invite\b/.test(location.hash); // 초대장 전용 주소(bonghwacsc.or.kr/invite/)는 항상 띄움
+  if (today > c.until || (!invite && location.hash.replace(/^#\/?/, "") !== "")) return false;
+  if (el.classList.contains("on")) return true;
   let hideDay = null; try { hideDay = localStorage.getItem("epopHide"); } catch(e) {}
-  if (hideDay === today) return false;
+  if (hideDay === today && !invite) return false;
+  $("#epStage").classList.remove("opening", "open");
   const left = Math.round((new Date(c.date + "T00:00:00") - new Date(today + "T00:00:00")) / 864e5);
   $("#epopD").textContent = left > 0 ? `D-${left}` : "D-DAY";
   $("#epopMap").href = "https://map.naver.com/p/search/" + encodeURIComponent(c.place);
@@ -2722,6 +2725,7 @@ function eventPopup(){
     clearInterval(timer);
     el.classList.remove("on"); el.setAttribute("aria-hidden", "true");
     document.removeEventListener("keydown", onKey);
+    if (/^#\/invite\b/.test(location.hash)) history.replaceState(null, "", "#/");
   };
   const onKey = e => {
     if (e.key === "Escape") close();

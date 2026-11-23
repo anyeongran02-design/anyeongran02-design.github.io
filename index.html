@@ -29,6 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@800&amp;text=%EB%B4%89%ED%99%94%EA%B5%B0%EC%A7%80%EC%97%AD%EC%82%AC%ED%9A%8C%EB%B3%B4%EC%9E%A5%ED%98%91%EC%9D%98%EC%B2%B4%EB%B4%89%EC%9D%B4%EC%9D%8C&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&amp;display=swap">
 <style>
 :root{
   --brand:#2a74c5; --brand-dark:#1b4f8a; --brand-soft:#e8f1fb;
@@ -788,6 +789,77 @@ footer .copy{color:#7d8aa0}
 .npop-foot label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .npop-foot input{width:17px;height:17px;accent-color:#fff}
 .npop-foot button{color:#fff;font-weight:700}
+/* 성과공유회 안내 팝업: 초대장 봉투 → 열면 초대권 */
+.epop .npop-box{max-width:410px;color:#fff;overflow-x:hidden;background:radial-gradient(140% 85% at 50% 0,#5a2d8f 0,#2a2466 46%,#15183c 100%);animation:epIn .55s cubic-bezier(.2,1.5,.4,1)}
+@keyframes epIn{from{transform:scale(.6) translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.epop .npop-x{z-index:6;background:rgba(255,255,255,.16);color:#fff;box-shadow:none}
+.epop .npop-x:hover{background:rgba(255,255,255,.28)}
+.ep-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ep-sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:epTw 2.6s ease-in-out infinite}
+@keyframes epTw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:.9;transform:scale(1.3)}}
+.ep-beam{position:absolute;top:-40px;width:120px;height:430px;background:linear-gradient(180deg,rgba(255,226,140,.28),rgba(255,226,140,0) 80%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);transform-origin:50% 0;pointer-events:none}
+.ep-beam.l{left:-10px;animation:epSwayL 5s ease-in-out infinite}
+.ep-beam.r{right:-10px;animation:epSwayR 5s ease-in-out infinite}
+@keyframes epSwayL{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(-12deg)}}
+@keyframes epSwayR{0%,100%{transform:rotate(28deg)}50%{transform:rotate(12deg)}}
+.ep-stage{position:relative;padding:26px 22px 20px;text-align:center}
+.ep-dday{display:inline-block;background:#ff5b4f;color:#fff;font-family:"Jua",sans-serif;font-size:1.08rem;letter-spacing:.03em;border-radius:999px;padding:3px 15px;animation:epPulse 1.6s ease-out infinite}
+@keyframes epPulse{0%{box-shadow:0 0 0 0 rgba(255,91,79,.7)}100%{box-shadow:0 0 0 14px rgba(255,91,79,0)}}
+.ep-kick{margin:12px 0 0;color:#ffd75e;font-weight:800;letter-spacing:.06em;font-size:.86rem}
+.epop h2{font-family:"Jua","Pretendard",sans-serif;font-weight:400;font-size:2.15rem;line-height:1.2;letter-spacing:-.01em;margin:6px 0 0;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.epop h2 em{font-style:normal;color:#ffd75e;background:none}
+.ep-env{position:relative;display:block;width:250px;height:158px;margin:84px auto 0;padding:0;cursor:pointer;perspective:700px;animation:epWig 2.8s ease-in-out infinite}
+@keyframes epWig{0%,62%,100%{transform:rotate(0)}68%{transform:rotate(-5deg)}74%{transform:rotate(5deg)}80%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}}
+.ep-env .ch{position:absolute;left:50%;bottom:120px;width:180px;height:auto;margin:0;transform:translateX(-50%);z-index:0;animation:epBob 2.2s ease-in-out infinite}
+@keyframes epBob{0%,100%{transform:translate(-50%,8px)}50%{transform:translate(-50%,-4px)}}
+.ep-env .bk{position:absolute;inset:0;background:#e9503c;border-radius:12px;z-index:1}
+.ep-env .lt{position:absolute;left:14px;right:14px;top:10px;bottom:20px;background:#fffaf0;border-radius:8px;z-index:2;color:#e9503c;font-family:"Jua",sans-serif;font-size:.9rem;padding-top:10px;transition:transform .5s .25s}
+.ep-env .fr{position:absolute;inset:0;border-radius:12px;background:#ff7b5f;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);z-index:3}
+.ep-env .fl{position:absolute;left:0;right:0;top:0;height:62%;background:#ff694e;clip-path:polygon(0 0,100% 0,50% 100%);border-radius:12px 12px 0 0;transform-origin:50% 0;transition:transform .45s;z-index:4}
+.ep-seal{position:absolute;left:50%;top:56%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#ffd34d;box-shadow:0 3px 0 #d69a1f,0 0 0 5px rgba(255,211,77,.3);z-index:5;display:grid;place-items:center;transition:transform .3s}
+.ep-seal svg{width:24px;height:24px}
+.ep-open{display:block;width:100%;margin:22px 0 0;background:linear-gradient(90deg,#ffd34d,#ff9b3d);color:#3a1800;font-weight:900;font-size:1.14rem;border-radius:16px;padding:15px 10px;animation:epGlow 1.8s ease-out infinite}
+.ep-open:hover{filter:brightness(1.06)}
+@keyframes epGlow{0%{box-shadow:0 0 0 0 rgba(255,211,77,.65)}100%{box-shadow:0 0 0 16px rgba(255,211,77,0)}}
+.ep-hint{margin:10px 0 0;font-size:.84rem;color:#cfc6f2}
+.ep-stage.opening .fl{transform:rotateX(180deg);z-index:0}
+.ep-stage.opening .ep-seal{transform:scale(0)}
+.ep-stage.opening .lt{transform:translateY(-70px)}
+.ep-opened{display:none}
+.ep-stage.open .ep-closed{display:none}
+.ep-stage.open .ep-opened{display:block;animation:epPop .6s cubic-bezier(.2,1.45,.4,1)}
+@keyframes epPop{from{transform:translateY(60px) scale(.7);opacity:0}to{transform:none;opacity:1}}
+.ep-tk{position:relative;margin-top:58px;background:#fffaf0;color:#2b2044;border-radius:18px;padding:20px 18px 16px;box-shadow:0 14px 30px rgba(0,0,0,.35)}
+.ep-tk .ch{position:absolute;right:52px;top:-70px;width:140px;height:auto;margin:0;animation:epBob2 2.2s ease-in-out infinite}
+@keyframes epBob2{0%,100%{transform:translateY(4px)}50%{transform:translateY(-4px)}}
+.ep-org{font-size:.8rem;color:#8a7ea6;font-weight:700;text-align:left}
+.ep-tk h3{font-family:"Jua",sans-serif;font-weight:400;font-size:2.4rem;line-height:1.1;margin:2px 0 2px;text-align:left;background:linear-gradient(90deg,#ff5b4f,#ff9b3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ep-slo{text-align:left;font-weight:800;font-size:.98rem;color:#3b2c5e;margin:0}
+.ep-cut{position:relative;margin:14px -18px;border-top:2px dashed #e5d9c3}
+.ep-cut::before,.ep-cut::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:#2a2466}
+.ep-cut::before{left:-10px}.ep-cut::after{right:-10px}
+.ep-cdt{font-size:.82rem;font-weight:800;color:#e9503c;margin:0 0 6px}
+.ep-cd{display:flex;gap:6px;justify-content:center}
+.ep-cd div{flex:1;max-width:66px;background:#2b2350;border-radius:10px;padding:6px 2px 5px}
+.ep-cd b{display:block;font-family:"Jua",sans-serif;font-weight:400;font-size:1.65rem;line-height:1.1;color:#ffd75e;font-variant-numeric:tabular-nums}
+.ep-cd span{font-size:.72rem;color:#cfc8ee}
+.ep-info{list-style:none;margin:14px 0 0;padding:0;text-align:left}
+.ep-info li{display:flex;gap:10px;font-size:.93rem;line-height:1.45;padding:4px 0}
+.ep-info .k{flex:0 0 38px;font-weight:800;color:#e9503c}
+.ep-info b{font-weight:800}
+.ep-info small{display:block;color:#8a7ea6;font-size:.8rem}
+.ep-btns{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-top:14px}
+.ep-btns a{display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.98rem;border-radius:13px;padding:12px 6px;white-space:nowrap}
+.ep-go{background:#ff5b4f;color:#fff}.ep-go:hover{background:#ea4a3e}
+.ep-map{background:#2b2350;color:#fff}.ep-map:hover{background:#3a3070}
+.ep-tel{display:block;margin-top:10px;font-size:.84rem;color:#cfc6f2}
+.ep-tel a{color:#ffd75e;font-weight:800}
+.ep-burst{position:absolute;left:50%;top:150px;width:0;height:0;pointer-events:none;z-index:7}
+.ep-burst i{position:absolute;width:9px;height:14px;border-radius:2px;background:var(--c);animation:epConf 1.5s cubic-bezier(.15,.6,.4,1) forwards}
+@keyframes epConf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.epop .npop-foot{background:rgba(0,0,0,.35)}
+@media (max-width:420px){.epop h2{font-size:1.85rem}.ep-stage{padding:24px 16px 18px}.ep-tk h3{font-size:2.05rem}.ep-tk .ch{width:118px;top:-60px;right:48px}.ep-cd b{font-size:1.4rem}.ep-btns a{font-size:.9rem}}
+@media (prefers-reduced-motion:reduce){.epop *,.epop .npop-box{animation:none!important;transition:none!important}}
 /* 조직도 */
 .oc{--ln:#a9bdd3;position:relative;max-width:1000px;margin:8px auto 0;padding:8px 0 0}
 .oc-node{display:flex;align-items:center;justify-content:center;gap:12px;color:#fff;border-radius:16px;padding:14px 26px;box-shadow:0 6px 16px rgba(20,50,90,.16);text-align:center;position:relative;z-index:1}
@@ -1031,6 +1103,56 @@ header.site .wrap{gap:14px}
   </div>
 </div>
 
+<div class="npop epop" id="epop" aria-hidden="true">
+  <div class="npop-box" role="dialog" aria-modal="true" aria-labelledby="epopT">
+    <div class="ep-sky" id="epSky" aria-hidden="true"><span class="ep-beam l"></span><span class="ep-beam r"></span></div>
+    <button type="button" class="npop-x" id="epopX" aria-label="팝업 닫기">×</button>
+    <div class="ep-stage" id="epStage">
+      <div class="ep-burst" id="epBurst" aria-hidden="true"></div>
+      <div class="ep-closed">
+        <span class="ep-dday" id="epopD"></span>
+        <p class="ep-kick">12월 4일, 단 하루!</p>
+        <h2 id="epopT">봉화에 <em>초대장</em>이<br>도착했어요!</h2>
+        <button type="button" class="ep-env" id="epEnv" aria-label="초대장 열어보기">
+          <img class="ch" src="assets/character/pair.webp" width="196" height="104" alt="">
+          <span class="bk"></span>
+          <span class="lt">INVITATION</span>
+          <span class="fr"></span>
+          <span class="fl"></span>
+          <span class="ep-seal"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28S3 20 3 11a6.5 6.5 0 0 1 13-1 6.5 6.5 0 0 1 13 1c0 9-13 17-13 17z" fill="#e9503c"/></svg></span>
+        </button>
+        <button type="button" class="ep-open" id="epOpen">초대장 열어보기 ✉</button>
+        <p class="ep-hint">봉누리와 이음이가 무언가를 준비했대요</p>
+      </div>
+      <div class="ep-opened">
+        <div class="ep-tk">
+          <img class="ch" src="assets/character/pair.webp" width="196" height="104" alt="봉화 복지캐릭터 봉누리와 이음이가 하트를 들고 손을 흔드는 모습">
+          <p class="ep-org">2026 봉화군지역사회보장협의체</p>
+          <h3>성과공유회</h3>
+          <p class="ep-slo">사람이 모이는 봉화, 함께 돌본 한 해</p>
+          <div class="ep-cut"></div>
+          <p class="ep-cdt" id="epCdT">우리가 만나기까지</p>
+          <div class="ep-cd" id="epCd"><div><b>0</b><span>일</span></div><div><b>00</b><span>시간</span></div><div><b>00</b><span>분</span></div><div><b>00</b><span>초</span></div></div>
+          <ul class="ep-info">
+            <li><span class="k">언제</span><span><b>2026. 12. 4.(금) 14:00~16:00</b><small>식전 등록 13:30 · 식전공연 13:40</small></span></li>
+            <li><span class="k">어디</span><span><b>어울림센터 4층 다목적실</b><small>봉화군 봉화읍 내성천2길 11</small></span></li>
+            <li><span class="k">무엇</span><span>유공자 표창 · 2026 활동보고 영상 · 실무분과 특화사업 발표 · 제6기 지역사회보장계획 비전 공유</span></li>
+          </ul>
+          <div class="ep-btns">
+            <a class="ep-go" id="epopGo" href="#/news/notice/8">행사 자세히 보기 ›</a>
+            <a class="ep-map" id="epopMap" href="#" target="_blank" rel="noopener">오시는 길</a>
+          </div>
+        </div>
+        <p class="ep-tel">문의 <a href="tel:054-673-6076">054-673-6076</a> (협의체 사무국)</p>
+      </div>
+    </div>
+    <div class="npop-foot">
+      <label><input type="checkbox" id="epopToday"> 오늘 하루 보지 않기</label>
+      <button type="button" id="epopClose">닫기</button>
+    </div>
+  </div>
+</div>
+
 <script>
 /* =========================================================
    ▼▼ 여기만 고치면 사이트 전체에 반영됩니다 ▼▼
@@ -1089,11 +1211,15 @@ const SITE = {
     messagingSenderId: "32304179829",
     appId: "1:32304179829:web:cb8c7ef90d4b2f55d1a63c"
   },
-  namePopup: { show: false, start: "2026-11-17", until: "2026-12-07", url: "name-contest.html" }
+  namePopup: { show: false, start: "2026-11-17", until: "2026-12-07", url: "name-contest.html" },
+  /* 성과공유회 팝업: show를 false로 바꾸면 꺼짐, until 날짜가 지나면 자동으로 안 뜸 */
+  eventPopup: { show: true, date: "2026-12-04", until: "2026-12-04", start: "2026-12-04T14:00:00+09:00", end: "2026-12-04T16:00:00+09:00", notice: 8, place: "봉화군 봉화읍 내성천2길 11 어울림센터" }
 };
 const NAVER_MAP_URL = "https://map.naver.com/p/search/" + encodeURIComponent(SITE.place);
 
 const NOTICES = [
+  {id:8, cat:"공지", title:"2026년 봉화군지역사회보장협의체 성과공유회 「사람이 모이는 봉화, 함께 돌본 한 해」", date:"2026-11-23", views:0,
+   body:"대표협의체·실무협의체·실무분과·읍면협의체 위원이 처음으로 한자리에 모여 2026년 활동 성과를 함께 나누고, 제6기(2027~2030) 봉화군 지역사회보장계획의 비전을 공유합니다.\n\n○ 일시: 2026. 12. 4.(금) 14:00~16:00 (식전 등록 13:30부터)\n○ 장소: 어울림센터 4층 다목적실 (봉화군 봉화읍 내성천2길 11)\n○ 참석: 협의체 위원, 내빈 및 관계 공무원 등 약 200명\n○ 주최·주관: 봉화군 / 봉화군지역사회보장협의체\n\n■ 진행 순서\n  - 13:30 등록·명찰 배부, 제6기 계획 리플릿 배부\n  - 13:40 식전공연\n  - 14:00 1부 기념식: 개회, 개회사·축사, 유공자 표창, 2026 활동보고 영상 상영, 전체 기념촬영\n  - 14:40 휴식\n  - 14:50 2부 성과공유: 제6기 지역사회보장계획 소개, 읍·면협의체 사업 통합 보고, 실무분과 특화사업 발표(6개 분과)\n  - 15:46 만족도 조사, 총평, 폐회\n\n※ 행사 일정은 사정에 따라 변경될 수 있습니다.\n문의: 봉화군지역사회보장협의체 사무국 054-673-6076"},
   {id:7, cat:"소식", title:"분과별 특화사업으로 ‘서로 존중하는 봉화’ 만든다", date:"2026-11-03", views:0,
    body:"봉화군지역사회보장협의체가 분과별 특화사업으로 아이부터 어르신까지 서로 존중하는 지역사회 만들기에 나섰습니다.\n\n○ 노인분과 「행복을 담음, 인생을 빚음」\n  - 일시: 2026. 11. 4.(수) 10:00~12:00\n  - 장소: 봉화군평생학습관 1층 강의실\n  - 대상: 관내 65세 이상 어르신 20여 명\n  - 내용: 노인인권 존중·노인학대 예방 교육(경북북부노인보호전문기관), 나만의 도자기 만들기 체험\n\n○ 장애인분과 「우리 같이 가까이」 (2026. 10. 16., 봉화군민회관)\n  - 관내 취학 전 아동 100여 명 대상 장애인식개선 카툰 전시, 수어·점자 키링 만들기, 휠체어·장애인 놀이 체험\n\n○ 가족돌봄분과 「알록달록 권리놀이터」 (2026. 10. 16., 봉화군민회관)\n  - 아동권리·아동학대 예방 홍보, 나만의 키캡 만들기, “아이사랑, 아이존중” 풍선 전달\n  - 협력: 아동보호전문기관, 드림스타트, 가족센터, 어린이집연합회\n\n협의체는 앞으로도 민관 협력을 바탕으로 장애인, 아동, 어르신 모두가 함께 어울려 사는 지역사회를 만들어 가겠습니다."},
   {id:6, cat:"소식", title:"울릉군·구미시 진미동 협의체, 봉화군협의체 벤치마킹 방문", date:"2026-10-14", views:0,
@@ -2542,6 +2668,75 @@ function namePopup(){
   $("#npopGo").focus({preventScroll:true});
 }
 
+/* 성과공유회 안내 팝업 (첫 화면, 행사일까지): 초대장 봉투 → 열면 초대권·카운트다운 */
+function eventPopup(){
+  const c = SITE.eventPopup, el = $("#epop");
+  if (!c || !c.show || !el) return false;
+  const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  if (today > c.until || location.hash.replace(/^#\/?/, "") !== "") return false;
+  let hideDay = null; try { hideDay = localStorage.getItem("epopHide"); } catch(e) {}
+  if (hideDay === today) return false;
+  const left = Math.round((new Date(c.date + "T00:00:00") - new Date(today + "T00:00:00")) / 864e5);
+  $("#epopD").textContent = left > 0 ? `D-${left}` : "D-DAY";
+  $("#epopMap").href = "https://map.naver.com/p/search/" + encodeURIComponent(c.place);
+  if (c.notice) $("#epopGo").href = "#/news/notice/" + c.notice;
+  const sky = $("#epSky");
+  if (!sky.querySelector("i")) for (let i = 0; i < 26; i++) {
+    const s = document.createElement("i");
+    s.style.cssText = `left:${Math.random()*100}%;top:${Math.random()*100}%;animation-delay:${(Math.random()*2.6).toFixed(2)}s`;
+    sky.appendChild(s);
+  }
+  const start = new Date(c.start), end = new Date(c.end), cd = [...$("#epCd").querySelectorAll("b")];
+  let timer = null;
+  const tick = () => {
+    const now = Date.now();
+    if (now >= end) { $("#epCdT").textContent = "성과공유회가 끝났어요. 함께해 주셔서 고맙습니다!"; $("#epCd").hidden = true; return; }
+    if (now >= start) { $("#epCdT").textContent = "지금 성과공유회가 열리고 있어요!"; $("#epCd").hidden = true; return; }
+    let s = Math.floor((start - now) / 1000);
+    const v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+    cd.forEach((b, i) => b.textContent = i ? String(v[i]).padStart(2, "0") : v[i]);
+  };
+  const burst = () => {
+    const box = $("#epBurst"), cols = ["#ffd34d","#ff5b4f","#5fd3a8","#7cc4ff","#ff9bd2","#ffffff"];
+    box.innerHTML = "";
+    for (let i = 0; i < 46; i++) {
+      const p = document.createElement("i"), a = Math.random() * Math.PI * 2, r = 90 + Math.random() * 150;
+      p.style.cssText = `--c:${cols[i % cols.length]};--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r - 40 + Math.random()*120).toFixed(0)}px;--r:${(Math.random()*720-360).toFixed(0)}deg;animation-delay:${(Math.random()*.15).toFixed(2)}s`;
+      box.appendChild(p);
+    }
+    setTimeout(() => box.innerHTML = "", 1900);
+  };
+  const stage = $("#epStage");
+  const openCard = () => {
+    if (stage.classList.contains("opening")) return;
+    stage.classList.add("opening");
+    setTimeout(() => {
+      stage.classList.add("open"); burst(); tick();
+      timer = setInterval(tick, 1000);
+      $("#epopGo").focus({preventScroll:true});
+    }, 520);
+  };
+  $("#epEnv").onclick = openCard; $("#epOpen").onclick = openCard;
+  const close = () => {
+    if ($("#epopToday").checked) { try { localStorage.setItem("epopHide", today); } catch(e) {} }
+    clearInterval(timer);
+    el.classList.remove("on"); el.setAttribute("aria-hidden", "true");
+    document.removeEventListener("keydown", onKey);
+  };
+  const onKey = e => {
+    if (e.key === "Escape") close();
+    if (e.key === "Tab") { const f = [...el.querySelectorAll("a,button,input")].filter(x => x.offsetParent), a = f[0], z = f[f.length-1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  };
+  $("#epopX").onclick = close; $("#epopClose").onclick = close; $("#epopGo").addEventListener("click", close);
+  el.onclick = e => { if (e.target === el) close(); };
+  document.addEventListener("keydown", onKey);
+  el.classList.add("on"); el.setAttribute("aria-hidden", "false");
+  $("#epOpen").focus({preventScroll:true});
+  return true;
+}
+
 /* 첫 화면 캐릭터 인사: 한 번 열 때(탭 세션) 한 번, 9초 뒤 들어감 */
 function hello(){
   const el = $("#hello");
@@ -2562,7 +2757,7 @@ fill(); buildMenu(); render();
 loadSheetSchedule();
 loadInsta();
 initAuth();
-namePopup();
+if (!eventPopup()) namePopup();
 hello();
 window.addEventListener("hashchange", render);
 </script>

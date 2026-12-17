@@ -1275,16 +1275,17 @@ function igPage(id){
     <p class="note">협의체 인스타그램에 올린 활동 소식이 이곳에도 같은 순서로 올라옵니다. 사진을 누르면 글과 사진을 모두 볼 수 있습니다.</p>
     <div class="gal ig-list">${INSTA.map(igCard).join("")}</div>`;
   const p = INSTA[i], prev = INSTA[i+1], next = INSTA[i-1], ig = `https://www.instagram.com/p/${p.code}/`;
+  const isIg = !p.source || p.source === "instagram"; // 인스타 없이 홈페이지(밴드)에만 올린 소식은 source:"band"
   const media = p.type === "video"
     ? `<a class="ig-main ig-video" href="${ig}" target="_blank" rel="noopener">${p.photos[0] ? `<img src="${p.photos[0]}" alt="${esc(p.title)}">` : ""}<span class="ig-play">▶<small>인스타그램에서 영상 보기</small></span></a>`
     : `<div class="ig-main"><img id="igImg" src="${p.photos[0]||""}" alt="${esc(p.title)} 사진 1">${p.photos.length > 1 ? `<button type="button" class="ig-arr l" id="igPrev" aria-label="이전 사진">‹</button><button type="button" class="ig-arr r" id="igNext" aria-label="다음 사진">›</button><span class="ig-cnt" id="igCnt">1 / ${p.photos.length}</span>` : ""}</div>
        ${p.photos.length > 1 ? `<div class="ig-thumbs">${p.photos.map((s,k)=>`<button type="button" data-k="${k}" class="${k?"":"on"}" aria-label="사진 ${k+1}"><img src="${s}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}`;
   return `
-    <p class="ig-meta"><span class="badge">인스타그램</span>활동일 ${igDate(p.date)}${p.posted && p.posted !== p.date ? ` · 올린 날 ${igDate(p.posted)}` : ""}</p>
+    <p class="ig-meta"><span class="badge">${isIg ? "인스타그램" : "활동 소식"}</span>활동일 ${igDate(p.date)}${p.posted && p.posted !== p.date ? ` · 올린 날 ${igDate(p.posted)}` : ""}</p>
     <h3 class="ig-title">${esc(p.title)}</h3>
     <div class="ig-view" data-photos='${esc(JSON.stringify(p.type === "video" ? [] : p.photos))}'>${media}</div>
     <div class="ig-cap">${igCaption(p.caption)}</div>
-    <div class="cta-row"><a class="btn ig" href="${ig}" target="_blank" rel="noopener">${icon("camera",18)} 인스타그램에서 보기</a><a class="btn line" href="#/news/gallery">목록으로</a></div>
+    <div class="cta-row">${isIg ? `<a class="btn ig" href="${ig}" target="_blank" rel="noopener">${icon("camera",18)} 인스타그램에서 보기</a>` : ""}<a class="btn line" href="#/news/gallery">목록으로</a></div>
     <nav class="ig-nav" aria-label="이전·다음 게시물">
       ${next ? `<a href="#/news/gallery/${encodeURIComponent(next.code)}"><small>다음 소식</small>${esc(next.title)}</a>` : "<span></span>"}
       ${prev ? `<a href="#/news/gallery/${encodeURIComponent(prev.code)}" class="r"><small>이전 소식</small>${esc(prev.title)}</a>` : "<span></span>"}

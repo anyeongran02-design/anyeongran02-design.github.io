@@ -2,12 +2,16 @@
 
 이 저장소는 사무국 직원 두 사람이 각자의 Claude로 함께 고친다. 충돌을 막으려면 아래 순서를 꼭 지킨다.
 
-## 1. 작업 폴더
-- **각자 자기 PC의 폴더에서 작업한다.** 공유폴더(네트워크 드라이브)에 있는 저장소 사본은 자동 반영 프로그램 전용이므로 거기서 고치지 않는다.
-- 처음 한 번만:
-  ```
-  git clone https://github.com/anyeongran02-design/anyeongran02-design.github.io.git C:\homepage
-  ```
+## 1. 작업 폴더 — 저장소 사본은 PC마다 하나
+공유폴더(Z: 등 네트워크 드라이브)의 `community-council` 폴더는 **자동 반영 프로그램이 돌고 있는 PC 전용**이다.
+
+- 먼저 `C:\Users\user\.council-sns\homepage-sync` 폴더가 있는지 확인한다.
+  - **있으면** 자동 반영이 도는 PC다 → 지금처럼 공유폴더의 `community-council`에서 작업해도 된다.
+  - **없으면** 다른 PC다 → 공유폴더의 `community-council`에서는 git 작업·파일 수정을 하지 않는다. 대신 이 PC의 `C:\homepage` 사본에서 작업한다. 처음 한 번만:
+    ```
+    git clone https://github.com/anyeongran02-design/anyeongran02-design.github.io.git C:\homepage
+    ```
+- 사진·공문·엑셀 같은 **자료는 어느 PC에서든 공유폴더에서 그대로 읽어 쓴다.** 홈페이지에 넣을 파일만 자기 저장소 사본(`assets/…`)으로 복사해 넣는다.
 
 ## 2. 고치기 전·올리기 전
 1. 고치기 전에 반드시 `git pull --rebase` 로 최신본을 받는다.

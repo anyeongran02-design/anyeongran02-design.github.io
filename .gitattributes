@@ -1,0 +1,15 @@
+# 여러 PC·여러 Claude가 함께 고쳐도 줄바꿈 차이로 파일 전체가 바뀐 것처럼 충돌나지 않게 LF로 통일
+* text=auto eol=lf
+
+*.jpg  binary
+*.jpeg binary
+*.png  binary
+*.webp binary
+*.gif  binary
+*.ico  binary
+*.pdf  binary
+*.hwp  binary
+*.hwpx binary
+*.mp4  binary
+*.woff binary
+*.woff2 binary

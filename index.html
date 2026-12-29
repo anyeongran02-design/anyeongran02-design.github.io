@@ -789,6 +789,13 @@ footer .copy{color:#7d8aa0}
 .npop-foot label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .npop-foot input{width:17px;height:17px;accent-color:#fff}
 .npop-foot button{color:#fff;font-weight:700}
+/* 새해인사 영상 팝업 */
+.gpop .npop-box{width:min(420px,100%,calc((100vh - 84px)*9/16));width:min(420px,100%,calc((100dvh - 84px)*9/16));max-width:none;max-height:none;overflow:hidden;background:#1d1b3f}
+.gp-v{position:relative;aspect-ratio:9/16;background:#1d1b3f}
+.gp-v video{display:block;width:100%;height:100%;object-fit:cover}
+.gp-snd{position:absolute;left:12px;top:12px;min-height:38px;padding:0 15px;border-radius:999px;background:rgba(20,22,50,.78);color:#fff;font-weight:700;font-size:.95rem}
+.gp-snd:hover{background:rgba(20,22,50,.95)}
+.gpop .npop-foot{background:#2a2b5c}
 /* 성과공유회 안내 팝업: 초대장 봉투 → 열면 초대권 */
 .epop .npop-box{max-width:410px;color:#fff;overflow-x:hidden;background:radial-gradient(140% 85% at 50% 0,#5a2d8f 0,#2a2466 46%,#15183c 100%);animation:epIn .55s cubic-bezier(.2,1.5,.4,1)}
 @keyframes epIn{from{transform:scale(.6) translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -1103,6 +1110,20 @@ header.site .wrap{gap:14px}
   </div>
 </div>
 
+<div class="npop gpop" id="gpop" aria-hidden="true">
+  <div class="npop-box" role="dialog" aria-modal="true" aria-label="2027년 봉화군지역사회보장협의체 새해인사 영상">
+    <div class="gp-v">
+      <video id="gpopV" muted loop playsinline preload="none"></video>
+      <button type="button" class="gp-snd" id="gpopS">🔊 소리 켜기</button>
+    </div>
+    <button type="button" class="npop-x" id="gpopX" aria-label="팝업 닫기">×</button>
+    <div class="npop-foot">
+      <label><input type="checkbox" id="gpopToday"> 오늘 하루 보지 않기</label>
+      <button type="button" id="gpopClose">닫기</button>
+    </div>
+  </div>
+</div>
+
 <div class="npop epop" id="epop" aria-hidden="true">
   <div class="npop-box" role="dialog" aria-modal="true" aria-labelledby="epopT">
     <div class="ep-sky" id="epSky" aria-hidden="true"><span class="ep-beam l"></span><span class="ep-beam r"></span></div>
@@ -1214,6 +1235,8 @@ const SITE = {
     messagingSenderId: "32304179829",
     appId: "1:32304179829:web:cb8c7ef90d4b2f55d1a63c"
   },
+  /* 새해인사 영상 팝업: until(2027년 설날)까지 뜨고 다음 날부터 저절로 안 뜸. 바로 끄려면 show를 false로. */
+  greetPopup: { show: true, until: "2027-02-07", video: "assets/newyear/greeting-2027.mp4", poster: "assets/newyear/poster-2027.jpg" },
   namePopup: { show: false, start: "2026-11-17", until: "2026-12-07", url: "name-contest.html" },
   /* 성과공유회 팝업: show를 false로 바꾸면 꺼짐, until 날짜가 지나면 자동으로 안 뜸 */
   eventPopup: { show: true, date: "2026-12-04", until: "2026-12-04", start: "2026-12-04T14:00:00+09:00", end: "2026-12-04T16:00:00+09:00", notice: 8, place: "봉화군 봉화읍 내성천2길 11 어울림센터" }
@@ -2678,6 +2701,43 @@ function namePopup(){
   $("#npopGo").focus({preventScroll:true});
 }
 
+/* 새해인사 영상 팝업 (첫 화면): 소리 없이 자동 재생, [소리 켜기]를 누르면 처음부터 소리와 함께 */
+function greetPopup(){
+  const c = SITE.greetPopup, el = $("#gpop");
+  if (!c || !c.show || !el) return false;
+  const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
+  if (today > c.until || location.hash.replace(/^#\/?/, "") !== "") return false;
+  let hideDay = null; try { hideDay = localStorage.getItem("gpopHide"); } catch(e) {}
+  if (hideDay === today) return false;
+  const v = $("#gpopV"), snd = $("#gpopS");
+  const label = () => { snd.textContent = v.paused ? "▶ 영상 보기" : v.muted ? "🔊 소리 켜기" : "🔇 소리 끄기"; };
+  v.poster = c.poster; v.src = c.video; v.muted = true;
+  v.onplay = v.onpause = v.onvolumechange = label;
+  snd.onclick = () => {
+    if (v.paused || v.muted) { if (v.muted) v.currentTime = 0; v.muted = false; v.play().catch(() => {}); }
+    else v.muted = true;
+  };
+  const close = () => {
+    if ($("#gpopToday").checked) { try { localStorage.setItem("gpopHide", today); } catch(e) {} }
+    v.pause(); v.removeAttribute("src"); v.load();
+    el.classList.remove("on"); el.setAttribute("aria-hidden", "true");
+    document.removeEventListener("keydown", onKey); window.removeEventListener("hashchange", close);
+  };
+  const onKey = e => {
+    if (e.key === "Escape") close();
+    if (e.key === "Tab") { const f = [...el.querySelectorAll("button,input")], a = f[0], z = f[f.length-1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+  };
+  $("#gpopX").onclick = close; $("#gpopClose").onclick = close;
+  el.onclick = e => { if (e.target === el) close(); };
+  document.addEventListener("keydown", onKey); window.addEventListener("hashchange", close);
+  el.classList.add("on"); el.setAttribute("aria-hidden", "false");
+  snd.focus({preventScroll:true}); label();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
+  return true;
+}
+
 /* 성과공유회 안내 팝업 (첫 화면, 행사일까지): 초대장 봉투 → 열면 초대권·카운트다운 */
 function eventPopup(){
   const c = SITE.eventPopup, el = $("#epop");
@@ -2771,7 +2831,7 @@ fill(); buildMenu(); render();
 loadSheetSchedule();
 loadInsta();
 initAuth();
-if (!eventPopup()) namePopup();
+if (!greetPopup() && !eventPopup()) namePopup();
 hello();
 window.addEventListener("hashchange", render);
 </script>

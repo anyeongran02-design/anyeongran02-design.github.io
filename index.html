@@ -796,6 +796,15 @@ footer .copy{color:#7d8aa0}
 .gp-snd{position:absolute;left:12px;top:12px;min-height:38px;padding:0 15px;border-radius:999px;background:rgba(20,22,50,.78);color:#fff;font-weight:700;font-size:.95rem}
 .gp-snd:hover{background:rgba(20,22,50,.95)}
 .gpop .npop-foot{background:#2a2b5c}
+/* 새해 연하장(그림) + 새해인사 영상: 넓은 화면은 나란히, 좁은 화면은 연하장을 닫으면 영상 */
+.gpop{gap:22px}
+.gpop .npop-box[hidden]{display:none}
+.gpop .gcard{width:min(560px,100%,calc(100vh - 84px));width:min(560px,100%,calc(100dvh - 84px));background:#f4e3da}
+.gpop .gcard img{display:block;width:100%;height:auto;aspect-ratio:1/1;margin:0}
+.gpop .gcard .npop-foot{background:#8f2f28}
+.gpop .gcard .npop-x{right:auto;left:10px} /* 오른쪽 위 협의체 로고를 가리지 않게 */
+@media (min-width:900px){.gpop .npop-box{flex:0 1 auto}.gpop .gcard{width:min(520px,52vw,calc(100vh - 84px))}.gpop .gvid{width:min(380px,36vw,calc((100vh - 84px)*9/16))}}
+@media (max-width:899px){.gpop .gcard:not([hidden]) ~ .gvid{display:none}}
 /* 성과공유회 안내 팝업: 초대장 봉투 → 열면 초대권 */
 .epop .npop-box{max-width:410px;color:#fff;overflow-x:hidden;background:radial-gradient(140% 85% at 50% 0,#5a2d8f 0,#2a2466 46%,#15183c 100%);animation:epIn .55s cubic-bezier(.2,1.5,.4,1)}
 @keyframes epIn{from{transform:scale(.6) translateY(40px);opacity:0}to{transform:none;opacity:1}}
@@ -1111,7 +1120,15 @@ header.site .wrap{gap:14px}
 </div>
 
 <div class="npop gpop" id="gpop" aria-hidden="true">
-  <div class="npop-box" role="dialog" aria-modal="true" aria-label="2027년 봉화군지역사회보장협의체 새해인사 영상">
+  <div class="npop-box gcard" id="gcard" role="dialog" aria-modal="true" aria-label="2027년 봉화군지역사회보장협의체 새해 연하장" hidden>
+    <img id="gcardI" alt="">
+    <button type="button" class="npop-x" id="gcardX" aria-label="연하장 닫기">×</button>
+    <div class="npop-foot">
+      <label><input type="checkbox" id="gcardToday"> 오늘 하루 보지 않기</label>
+      <button type="button" id="gcardClose">닫기</button>
+    </div>
+  </div>
+  <div class="npop-box gvid" id="gvid" role="dialog" aria-modal="true" aria-label="2027년 봉화군지역사회보장협의체 새해인사 영상">
     <div class="gp-v">
       <video id="gpopV" muted loop playsinline preload="none"></video>
       <button type="button" class="gp-snd" id="gpopS">🔊 소리 켜기</button>
@@ -1236,6 +1253,8 @@ const SITE = {
     appId: "1:32304179829:web:cb8c7ef90d4b2f55d1a63c"
   },
   /* 새해인사 영상 팝업: until(2027년 설날)까지 뜨고 다음 날부터 저절로 안 뜸. 바로 끄려면 show를 false로. */
+  /* 새해 연하장 그림 팝업(영상 팝업과 함께 뜸) */
+  cardPopup: { show: true, until: "2027-02-07", image: "assets/newyear/card-2027.jpg", alt: "2027 정미년. 보내 주신 따뜻한 마음, 참 고맙습니다. 새해에는 온 가족이 건강하고 웃음 가득하시길, 소망하시는 모든 일이 활짝 피어나시길 바랍니다. 새해 복 많이 받으세양! 봉화군지역사회보장협의체" },
   greetPopup: { show: true, until: "2027-02-07", video: "assets/newyear/greeting-2027.mp4", poster: "assets/newyear/poster-2027.jpg" },
   namePopup: { show: false, start: "2026-11-17", until: "2026-12-07", url: "name-contest.html" },
   /* 성과공유회 팝업: show를 false로 바꾸면 꺼짐, until 날짜가 지나면 자동으로 안 뜸 */
@@ -2703,40 +2722,55 @@ function namePopup(){
   $("#npopGo").focus({preventScroll:true});
 }
 
-/* 새해인사 영상 팝업 (첫 화면): 소리 없이 자동 재생, [소리 켜기]를 누르면 처음부터 소리와 함께 */
+/* 새해 팝업 두 개 (첫 화면): 연하장 그림 + 새해인사 영상. 각각 따로 닫고, 둘 다 닫히면 배경도 사라짐.
+   영상은 화면에 보일 때 소리 없이 자동 재생, [소리 켜기]를 누르면 처음부터 소리와 함께 */
 function greetPopup(){
-  const c = SITE.greetPopup, el = $("#gpop");
-  if (!c || !c.show || !el) return false;
+  const c = SITE.greetPopup, k = SITE.cardPopup, el = $("#gpop");
+  if (!el || location.hash.replace(/^#\/?/, "") !== "") return false;
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜
-  if (today > c.until || location.hash.replace(/^#\/?/, "") !== "") return false;
-  let hideDay = null; try { hideDay = localStorage.getItem("gpopHide"); } catch(e) {}
-  if (hideDay === today) return false;
-  const v = $("#gpopV"), snd = $("#gpopS");
+  const on = (p, key) => { let h = null; try { h = localStorage.getItem(key); } catch(e) {} return !!(p && p.show && today <= p.until && h !== today); };
+  const card = $("#gcard"), vid = $("#gvid"), v = $("#gpopV"), snd = $("#gpopS");
+  const showCard = on(k, "gcardHide"), showVid = on(c, "gpopHide");
+  if (!showCard && !showVid) return false;
+  card.hidden = !showCard; vid.hidden = !showVid;
+  if (showCard) { $("#gcardI").src = k.image; $("#gcardI").alt = k.alt || ""; }
   const label = () => { snd.textContent = v.paused ? "▶ 영상 보기" : v.muted ? "🔊 소리 켜기" : "🔇 소리 끄기"; };
-  v.poster = c.poster; v.src = c.video; v.muted = true;
+  if (showVid) { v.poster = c.poster; v.src = c.video; v.muted = true; }
   v.onplay = v.onpause = v.onvolumechange = label;
   snd.onclick = () => {
     if (v.paused || v.muted) { if (v.muted) v.currentTime = 0; v.muted = false; v.play().catch(() => {}); }
     else v.muted = true;
   };
-  const close = () => {
-    if ($("#gpopToday").checked) { try { localStorage.setItem("gpopHide", today); } catch(e) {} }
-    v.pause(); v.removeAttribute("src"); v.load();
+  // 휴대폰에서는 연하장을 닫아 영상이 보일 때 재생
+  const start = () => { if (!vid.hidden && vid.offsetParent && v.paused && !matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {}); };
+  const stop = () => { v.pause(); v.removeAttribute("src"); v.load(); };
+  const done = () => {
     el.classList.remove("on"); el.setAttribute("aria-hidden", "true");
-    document.removeEventListener("keydown", onKey); window.removeEventListener("hashchange", close);
+    document.removeEventListener("keydown", onKey); window.removeEventListener("hashchange", closeAll); window.removeEventListener("resize", start);
   };
+  const closeOne = (box, chk, key) => {
+    if (box.hidden) return;
+    if ($(chk).checked) { try { localStorage.setItem(key, today); } catch(e) {} }
+    box.hidden = true;
+    if (box === vid) stop();
+    if (card.hidden && vid.hidden) return done();
+    start(); (box === card ? snd : $("#gcardX")).focus({preventScroll:true});
+  };
+  const closeCard = () => closeOne(card, "#gcardToday", "gcardHide"), closeVid = () => closeOne(vid, "#gpopToday", "gpopHide");
+  const closeAll = () => { closeCard(); closeVid(); };
+  const next = () => { if (!card.hidden) closeCard(); else closeVid(); }; // Esc·바깥 누르기: 하나씩
   const onKey = e => {
-    if (e.key === "Escape") close();
-    if (e.key === "Tab") { const f = [...el.querySelectorAll("button,input")], a = f[0], z = f[f.length-1];
+    if (e.key === "Escape") next();
+    if (e.key === "Tab") { const f = [...el.querySelectorAll("button,input")].filter(b => b.offsetParent), a = f[0], z = f[f.length-1];
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
       else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
   };
-  $("#gpopX").onclick = close; $("#gpopClose").onclick = close;
-  el.onclick = e => { if (e.target === el) close(); };
-  document.addEventListener("keydown", onKey); window.addEventListener("hashchange", close);
+  $("#gcardX").onclick = $("#gcardClose").onclick = closeCard;
+  $("#gpopX").onclick = $("#gpopClose").onclick = closeVid;
+  el.onclick = e => { if (e.target === el) next(); };
+  document.addEventListener("keydown", onKey); window.addEventListener("hashchange", closeAll); window.addEventListener("resize", start);
   el.classList.add("on"); el.setAttribute("aria-hidden", "false");
-  snd.focus({preventScroll:true}); label();
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
+  (showCard ? $("#gcardX") : snd).focus({preventScroll:true}); label(); start();
   return true;
 }
 
